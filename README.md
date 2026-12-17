@@ -14,7 +14,7 @@
 <br/>
 
 <!-- Put your screenshot at docs/opspilot-ui.png -->
-<img src="docs/opspilot-ui.png" alt="OpsPilot Workspace" width="100%" />
+
 
 </div>
 
