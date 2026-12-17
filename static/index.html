@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpsPilot — Customer Operations Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'canvas': '#F8F9FA',
+            'surface': '#FFFFFF',
+            'surface-muted': '#F1F5F9',
+            'border-soft': '#E4E4E7',
+            'ink-primary': '#111111',
+            'ink-secondary': '#334155',
+            'ink-muted': '#64748B',
+            'amber-bg': '#FEF3C7',
+            'amber-text': '#B45309',
+            'green-bg': '#DCFCE7',
+            'green-text': '#15803D',
+          },
+          fontFamily: {
+            'sans': ['"IBM Plex Sans"', 'sans-serif'],
+            'mono': ['"IBM Plex Mono"', 'monospace'],
+          },
+          fontSize: {
+            'title-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'title-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+            'label-md': ['12.5px', { lineHeight: '18px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+            'mono-xs': ['11.5px', { lineHeight: '16px', fontWeight: '400' }],
+          },
+          borderRadius: {
+            'md': '8px',
+            'lg': '12px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    html, body {
+      background-color: #F8F9FA;
+      color: #111111;
+      font-family: "IBM Plex Sans", sans-serif;
+    }
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-ink-primary font-sans antialiased">
+
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-[56px_1fr] bg-canvas">
+
+    <!-- 1. Slim Left Navigation Rail (56px wide) -->
+    <aside aria-label="Workspace navigation" class="bg-surface border-b lg:border-b-0 lg:border-r border-border-soft flex lg:flex-col items-center justify-between py-3 px-2 lg:py-4">
+      <div class="flex lg:flex-col items-center gap-4">
+        <div class="w-9 h-9 rounded-md bg-ink-primary text-surface flex items-center justify-center font-bold text-body-sm" aria-label="OpsPilot">
+          OP
+        </div>
+
+        <nav class="flex lg:flex-col items-center gap-2 mt-0 lg:mt-2" aria-label="Primary">
+          <button id="nav-inbox" data-view="inbox" type="button" title="Inbox Workspace" aria-label="Inbox" aria-current="page" class="nav-tab w-9 h-9 rounded-md bg-surface-muted text-ink-primary flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">inbox</span>
+          </button>
+
+          <button id="nav-escalations" data-view="escalations" type="button" title="Approvals &amp; Escalations" aria-label="Escalations" class="nav-tab relative w-9 h-9 rounded-md text-ink-muted hover:text-ink-primary hover:bg-surface-muted flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">verified_user</span>
+            <span id="rail-esc-dot" class="absolute top-1 right-1 w-4 h-4 rounded-full bg-amber-bg text-amber-text text-label-sm flex items-center justify-center font-semibold tabular-nums">1</span>
+          </button>
+
+          <button id="nav-orders" data-view="orders" type="button" title="Orders Archive" aria-label="Orders" class="nav-tab w-9 h-9 rounded-md text-ink-muted hover:text-ink-primary hover:bg-surface-muted flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">inventory_2</span>
+          </button>
+        </nav>
+      </div>
+
+      <button type="button" aria-label="Settings" class="w-9 h-9 rounded-md text-ink-muted hover:text-ink-primary hover:bg-surface-muted flex items-center justify-center transition-colors">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+      </button>
+    </aside>
+
+    <!-- View 1: Inbox / 3-Column Operations Workspace -->
+    <div id="view-inbox" class="grid grid-cols-1 lg:grid-cols-[58fr_36fr] min-h-screen">
+
+    <!-- 2. Center Column (Main Conversation, ~58% width) -->
+    <section aria-label="Customer conversation" class="bg-surface border-b lg:border-b-0 lg:border-r border-border-soft flex flex-col justify-between">
+
+      <!-- Clean Top Header -->
+      <header class="px-6 py-4 border-b border-border-soft flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div id="header-customer-avatar" class="w-9 h-9 rounded-full bg-surface-muted text-ink-primary flex items-center justify-center font-semibold text-body-sm" aria-hidden="true">
+            AR
+          </div>
+          <div class="flex flex-col">
+            <h1 id="header-customer-name" class="text-title-md text-ink-primary">Alex Rivera</h1>
+            <span id="header-customer-email" class="text-body-sm text-ink-muted">alex@example.com</span>
+          </div>
+        </div>
+
+        <span id="header-status-pill" class="inline-flex items-center gap-1.5 rounded-full bg-amber-bg text-amber-text px-3 py-1 text-label-sm font-semibold">
+          Needs Approval
+        </span>
+      </header>
+
+      <!-- Natural Conversation Thread -->
+      <div id="chat-thread" class="flex-1 px-6 py-6 flex flex-col gap-5 overflow-y-auto">
+
+        <!-- Customer Message -->
+        <div class="flex flex-col items-end gap-1.5">
+          <span class="text-label-sm text-ink-muted">Alex Rivera · 2m ago</span>
+          <div class="max-w-lg rounded-lg bg-surface-muted text-ink-primary px-4 py-3">
+            <p class="text-body-md text-pretty">Hey, can I get a refund on my jacket from order #1042? It didn't fit right.</p>
+          </div>
+        </div>
+
+        <!-- Subtle Inline System Note -->
+        <div class="flex items-center justify-center py-1">
+          <span class="text-label-sm text-ink-muted bg-canvas border border-border-soft rounded-full px-3.5 py-1">
+            OpsPilot checked Order #1042 and requested manager approval · 1m ago
+          </span>
+        </div>
+
+        <!-- OpsPilot Reply -->
+        <div class="flex flex-col items-start gap-1.5">
+          <span class="text-label-sm text-ink-muted">OpsPilot · 1m ago</span>
+          <div class="max-w-xl rounded-lg bg-surface border border-border-soft px-4 py-3">
+            <p class="text-body-md text-ink-primary text-pretty">
+              I found your order for the Technical Shell Jacket ($240). Since it's over our $100 instant-refund limit, I've sent this to a manager for quick approval. You'll get an update shortly.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Composer -->
+      <div class="sticky bottom-0 bg-surface border-t border-border-soft px-6 py-4 flex flex-col gap-3">
+
+        <!-- 3 Subtle Prompt Pills -->
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Quick test scenarios">
+          <button data-scenario="track" type="button" class="scenario-pill rounded-full bg-canvas text-ink-secondary border border-border-soft px-3 py-1 text-label-sm hover:bg-surface-muted hover:text-ink-primary transition-colors">
+            Track order
+          </button>
+
+          <button data-scenario="refund" type="button" class="scenario-pill rounded-full bg-canvas text-ink-secondary border border-border-soft px-3 py-1 text-label-sm hover:bg-surface-muted hover:text-ink-primary transition-colors">
+            Request $240 refund
+          </button>
+
+          <button data-scenario="address" type="button" class="scenario-pill rounded-full bg-canvas text-ink-secondary border border-border-soft px-3 py-1 text-label-sm hover:bg-surface-muted hover:text-ink-primary transition-colors">
+            Update address
+          </button>
+        </div>
+
+        <!-- Rounded Input Box -->
+        <form id="chat-form" class="flex items-center gap-2 rounded-lg bg-canvas border border-border-soft p-1.5 focus-within:border-ink-primary">
+          <label for="composer-input" class="sr-only">Message as customer or pick a scenario</label>
+          <input id="composer-input" type="text" placeholder="Message as customer or pick a scenario..." class="flex-1 bg-transparent border-0 px-3 py-1.5 text-body-md text-ink-primary placeholder:text-ink-muted focus:ring-0 focus:outline-none">
+          <button type="submit" class="inline-flex items-center justify-center rounded-md bg-ink-primary text-surface px-4 py-1.5 text-label-md font-semibold hover:opacity-90 transition-opacity shrink-0">
+            Send
+          </button>
+        </form>
+
+      </div>
+    </section>
+
+    <!-- 3. Right Column (Order & Approval Panel, ~36% width) -->
+    <aside aria-label="Order and approval details" class="bg-canvas p-6 flex flex-col gap-5 overflow-y-auto">
+
+      <!-- Top Card: Approval Required -->
+      <article id="approval-card" class="rounded-lg bg-surface border border-border-soft p-5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-title-md text-ink-primary">Approval Required</h2>
+          <span id="card-status-badge" class="inline-flex items-center rounded-full bg-amber-bg text-amber-text px-2.5 py-0.5 text-label-sm font-semibold">
+            Pending
+          </span>
+        </div>
+
+        <p id="approval-summary" class="text-body-sm text-ink-secondary">
+          Refund request · <span class="font-semibold text-ink-primary tabular-nums font-mono">$240.00</span> (Exceeds $100 auto-refund limit)
+        </p>
+
+        <div id="approval-actions" class="flex items-center gap-2.5 pt-1">
+          <button id="approve-btn" type="button" data-ticket-id="ESC-1042" class="flex-1 inline-flex items-center justify-center rounded-md bg-ink-primary text-surface px-4 py-2 text-label-md font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
+            Approve Refund
+          </button>
+          <button id="decline-btn" type="button" data-ticket-id="ESC-1042" class="inline-flex items-center justify-center rounded-md bg-surface text-ink-primary border border-border-soft px-4 py-2 text-label-md font-semibold hover:bg-canvas transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            Decline
+          </button>
+        </div>
+      </article>
+
+      <!-- Middle Card: Order Details -->
+      <article class="rounded-lg bg-surface border border-border-soft p-5 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-title-md text-ink-primary">Order <span id="order-card-id" class="font-mono tabular-nums">#1042</span></h2>
+          <span id="order-card-placed" class="text-label-sm text-ink-muted">Placed Dec 10</span>
+        </div>
+
+        <dl class="flex flex-col gap-3 border-t border-border-soft pt-3.5">
+          <div class="flex items-center justify-between gap-4">
+            <dt class="text-body-sm text-ink-muted">Item</dt>
+            <dd id="order-item-value" class="text-body-sm font-medium text-ink-primary text-right">Technical Shell Jacket (Size L)</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <dt class="text-body-sm text-ink-muted">Total</dt>
+            <dd id="order-total-value" class="text-body-sm font-semibold text-ink-primary tabular-nums font-mono">$240.00</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <dt class="text-body-sm text-ink-muted">Status</dt>
+            <dd id="order-status-value" class="text-body-sm font-medium text-ink-primary">Delivered (Dec 12)</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <dt class="text-body-sm text-ink-muted">Return Window</dt>
+            <dd id="order-return-value" class="text-body-sm font-semibold text-green-text">Eligible (25 days left)</dd>
+          </div>
+        </dl>
+      </article>
+
+      <!-- Bottom Section: Agent Activity -->
+      <section aria-label="Agent Activity" class="rounded-lg bg-surface border border-border-soft p-5 flex flex-col gap-4">
+        <h2 class="text-title-md text-ink-primary">Agent Activity</h2>
+
+        <ol id="activity-timeline" class="flex flex-col gap-3.5">
+          <li class="flex flex-col gap-2">
+            <div class="flex items-start gap-3">
+              <span class="mt-0.5 w-5 h-5 rounded-full bg-green-bg text-green-text flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-label-md">check</span>
+              </span>
+              <div class="flex-1 min-w-0 flex items-start justify-between gap-2">
+                <div class="flex flex-col items-start gap-0.5">
+                  <span class="text-body-sm text-ink-primary">Verified order #1042 in database</span>
+                  <button type="button" class="trace-toggle text-label-sm text-ink-muted hover:text-ink-primary transition-colors" aria-expanded="false">
+                    Inspect trace
+                  </button>
+                </div>
+                <span class="font-mono text-mono-xs text-ink-muted tabular-nums shrink-0 pt-0.5">42ms</span>
+              </div>
+            </div>
+            <pre class="trace-payload ml-8 rounded-md bg-canvas border border-border-soft p-3 font-mono text-mono-xs text-ink-secondary overflow-x-auto leading-relaxed" hidden>{
+  "tool": "lookup_order",
+  "arguments": {
+    "order_id": "1042"
+  },
+  "status": "200 OK",
+  "latency_ms": 42,
+  "result": {
+    "item": "Technical Shell Jacket (Size L)",
+    "amount_usd": 240.00,
+    "status": "delivered",
+    "return_eligible": true
+  }
+}</pre>
+          </li>
+
+          <li class="flex flex-col gap-2">
+            <div class="flex items-start gap-3">
+              <span class="mt-0.5 w-5 h-5 rounded-full bg-amber-bg text-amber-text flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-label-md">schedule</span>
+              </span>
+              <div class="flex-1 min-w-0 flex items-start justify-between gap-2">
+                <div class="flex flex-col items-start gap-0.5">
+                  <span class="text-body-sm text-ink-primary">Paused refund · Escalated to manager</span>
+                  <button type="button" class="trace-toggle text-label-sm text-ink-muted hover:text-ink-primary transition-colors" aria-expanded="false">
+                    Inspect trace
+                  </button>
+                </div>
+                <span class="font-mono text-mono-xs text-ink-muted tabular-nums shrink-0 pt-0.5">18ms</span>
+              </div>
+            </div>
+            <pre class="trace-payload ml-8 rounded-md bg-canvas border border-border-soft p-3 font-mono text-mono-xs text-ink-secondary overflow-x-auto leading-relaxed" hidden>{
+  "tool": "escalate_to_human",
+  "arguments": {
+    "order_id": "1042",
+    "reason": "refund_exceeds_auto_limit",
+    "amount_usd": 240.00
+  },
+  "status": "GUARDRAIL_TRIGGERED",
+  "latency_ms": 18,
+  "result": {
+    "ticket_id": "ESC-1042",
+    "policy": "refund_threshold_usd > 100",
+    "requires_approval": true
+  }
+}</pre>
+          </li>
+        </ol>
+      </section>
+
+    </aside>
+
+    </div><!-- /#view-inbox -->
+
+    <!-- View 2: Approvals & Escalations -->
+    <section id="view-escalations" aria-label="Approvals and Escalations" hidden class="bg-canvas p-6 lg:p-8 flex flex-col gap-6 overflow-y-auto">
+      <header class="flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h1 class="text-title-lg text-ink-primary">Approvals &amp; Escalations</h1>
+          <p class="text-body-sm text-ink-muted">Review high-value refund requests and guardrail escalations.</p>
+        </div>
+        <button id="refresh-escalations-btn" type="button" class="inline-flex items-center gap-1.5 rounded-md bg-surface text-ink-primary border border-border-soft px-3.5 py-1.5 text-label-md hover:bg-surface-muted transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+          <span>Refresh</span>
+        </button>
+      </header>
+
+      <div class="rounded-lg bg-surface border border-border-soft overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-canvas border-b border-border-soft">
+            <tr>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold">Ticket ID</th>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold">Order ID</th>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold">Reason</th>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold">Proposed Action</th>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold">Status</th>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="escalations-table-body" class="divide-y divide-border-soft bg-surface">
+            <tr>
+              <td colspan="6" class="px-4 py-8 text-center text-body-sm text-ink-muted">Loading escalations...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- View 3: Orders Archive -->
+    <section id="view-orders" aria-label="Orders Archive" hidden class="bg-canvas p-6 lg:p-8 flex flex-col gap-6 overflow-y-auto">
+      <header class="flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h1 class="text-title-lg text-ink-primary">Orders Archive</h1>
+          <p class="text-body-sm text-ink-muted">All seeded orders in SQLite. Click any row to load it into the workspace.</p>
+        </div>
+        <button id="refresh-orders-btn" type="button" class="inline-flex items-center gap-1.5 rounded-md bg-surface text-ink-primary border border-border-soft px-3.5 py-1.5 text-label-md hover:bg-surface-muted transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+          <span>Refresh</span>
+        </button>
+      </header>
+
+      <div class="rounded-lg bg-surface border border-border-soft overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-canvas border-b border-border-soft">
+            <tr>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold">Order ID</th>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold">Customer</th>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold">Item</th>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold text-right">Total</th>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold">Status</th>
+              <th class="px-4 py-3 text-label-sm text-ink-muted font-semibold">Return Eligibility</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table-body" class="divide-y divide-border-soft bg-surface">
+            <tr>
+              <td colspan="6" class="px-4 py-8 text-center text-body-sm text-ink-muted">Loading orders...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const chatThread = document.getElementById('chat-thread');
+      const chatForm = document.getElementById('chat-form');
+      const composerInput = document.getElementById('composer-input');
+      const approveBtn = document.getElementById('approve-btn');
+      const declineBtn = document.getElementById('decline-btn');
+      const approvalActions = document.getElementById('approval-actions');
+      const cardStatusBadge = document.getElementById('card-status-badge');
+      const headerStatusPill = document.getElementById('header-status-pill');
+      const railEscDot = document.getElementById('rail-esc-dot');
+      const orderStatusValue = document.getElementById('order-status-value');
+      const activityTimeline = document.getElementById('activity-timeline');
+
+      // Event delegation for "Inspect trace" toggles on all current and future Agent Activity rows
+      activityTimeline.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('.trace-toggle');
+        if (!toggleBtn) return;
+
+        const row = toggleBtn.closest('li');
+        const payload = row ? row.querySelector('.trace-payload') : null;
+        if (!payload) return;
+
+        const isHidden = payload.hasAttribute('hidden');
+        if (isHidden) {
+          payload.removeAttribute('hidden');
+          toggleBtn.setAttribute('aria-expanded', 'true');
+          toggleBtn.textContent = 'Hide trace';
+        } else {
+          payload.setAttribute('hidden', '');
+          toggleBtn.setAttribute('aria-expanded', 'false');
+          toggleBtn.textContent = 'Inspect trace';
+        }
+      });
+
+      function appendActivityItem({ icon, tone, label, latencyMs, trace }) {
+        const toneClasses = tone === 'amber'
+          ? 'bg-amber-bg text-amber-text'
+          : 'bg-green-bg text-green-text';
+
+        const li = document.createElement('li');
+        li.className = 'flex flex-col gap-2';
+        li.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="mt-0.5 w-5 h-5 rounded-full ${toneClasses} flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-label-md"></span>
+            </span>
+            <div class="flex-1 min-w-0 flex items-start justify-between gap-2">
+              <div class="flex flex-col items-start gap-0.5">
+                <span class="activity-label text-body-sm text-ink-primary"></span>
+                <button type="button" class="trace-toggle text-label-sm text-ink-muted hover:text-ink-primary transition-colors" aria-expanded="false">
+                  Inspect trace
+                </button>
+              </div>
+              <span class="activity-latency font-mono text-mono-xs text-ink-muted tabular-nums shrink-0 pt-0.5"></span>
+            </div>
+          </div>
+          <pre class="trace-payload ml-8 rounded-md bg-canvas border border-border-soft p-3 font-mono text-mono-xs text-ink-secondary overflow-x-auto leading-relaxed" hidden></pre>
+        `;
+
+        li.querySelector('.material-symbols-outlined').textContent = icon;
+        li.querySelector('.activity-label').textContent = label;
+        li.querySelector('.activity-latency').textContent = `${latencyMs}ms`;
+        li.querySelector('.trace-payload').textContent = JSON.stringify(trace, null, 2);
+
+        activityTimeline.appendChild(li);
+      }
+
+      const SESSION_ID = 'default';
+
+      const scenarios = {
+        track: 'Where is my jacket from order #1042?',
+        refund: "Hey, can I get a refund on my jacket from order #1042? It didn't fit right.",
+        address: 'Can I change the shipping address on order #1041 to 99 Pine St, Seattle, WA 98101?'
+      };
+
+      function appendCustomerMessage(text) {
+        const div = document.createElement('div');
+        div.className = 'flex flex-col items-end gap-1.5';
+        div.innerHTML = `
+          <span class="text-label-sm text-ink-muted">Alex Rivera · Just now</span>
+          <div class="max-w-lg rounded-lg bg-surface-muted text-ink-primary px-4 py-3">
+            <p class="text-body-md text-pretty"></p>
+          </div>
+        `;
+        div.querySelector('p').textContent = text;
+        chatThread.appendChild(div);
+        chatThread.scrollTop = chatThread.scrollHeight;
+      }
+
+      function appendSystemNote(text) {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-center py-1';
+        div.innerHTML = `<span class="text-label-sm text-ink-muted bg-canvas border border-border-soft rounded-full px-3.5 py-1"></span>`;
+        div.querySelector('span').textContent = text;
+        chatThread.appendChild(div);
+        chatThread.scrollTop = chatThread.scrollHeight;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatInlineMarkdown(escapedText) {
+        return escapedText.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-ink-primary">$1</strong>');
+      }
+
+      function formatAgentMarkdown(rawText) {
+        const escaped = escapeHtml(rawText);
+        const lines = escaped.split(/\r?\n/);
+        const blocks = [];
+        let listItems = [];
+        let paragraphLines = [];
+
+        const flushParagraph = () => {
+          if (paragraphLines.length) {
+            const content = formatInlineMarkdown(paragraphLines.join('\n'));
+            blocks.push(`<p class="text-body-md text-ink-primary text-pretty whitespace-pre-wrap">${content}</p>`);
+            paragraphLines = [];
+          }
+        };
+
+        const flushList = () => {
+          if (listItems.length) {
+            const itemsHtml = listItems
+              .map((item) => `<li class="text-body-md text-ink-primary text-pretty">${formatInlineMarkdown(item)}</li>`)
+              .join('');
+            blocks.push(`<ul class="list-disc pl-5 space-y-1">${itemsHtml}</ul>`);
+            listItems = [];
+          }
+        };
+
+        for (const line of lines) {
+          const bulletMatch = line.match(/^\s*[-*]\s+(.+)$/);
+          if (bulletMatch) {
+            flushParagraph();
+            listItems.push(bulletMatch[1]);
+          } else if (line.trim() === '') {
+            flushParagraph();
+            flushList();
+          } else {
+            flushList();
+            paragraphLines.push(line);
+          }
+        }
+
+        flushParagraph();
+        flushList();
+        return blocks.join('');
+      }
+
+      function appendAgentMessage(text) {
+        const div = document.createElement('div');
+        div.className = 'flex flex-col items-start gap-1.5';
+        div.innerHTML = `
+          <span class="text-label-sm text-ink-muted">OpsPilot · Just now</span>
+          <div class="max-w-xl rounded-lg bg-surface border border-border-soft px-4 py-3">
+            <div class="agent-reply-body space-y-2"></div>
+          </div>
+        `;
+        div.querySelector('.agent-reply-body').innerHTML = formatAgentMarkdown(text);
+        chatThread.appendChild(div);
+        chatThread.scrollTop = chatThread.scrollHeight;
+      }
+
+      function syncOrderAndEscalation(order, escalation) {
+        if (order && orderStatusValue) {
+          const statusLabel = order.status === 'refunded'
+            ? `Refunded ($${Number(order.amount).toFixed(2)})`
+            : order.status.charAt(0).toUpperCase() + order.status.slice(1);
+          orderStatusValue.textContent = statusLabel;
+        }
+        if (escalation && escalation.ticket_id) {
+          if (approveBtn) approveBtn.setAttribute('data-ticket-id', escalation.ticket_id);
+          if (declineBtn) declineBtn.setAttribute('data-ticket-id', escalation.ticket_id);
+        }
+      }
+
+      async function sendChatMessage(messageText) {
+        const trimmed = messageText.trim();
+        if (!trimmed) return;
+
+        appendCustomerMessage(trimmed);
+        const submitBtn = chatForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session_id: SESSION_ID, message: trimmed })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.detail || 'Chat request failed');
+          }
+
+          if (Array.isArray(data.trace)) {
+            data.trace.forEach((step) => {
+              appendActivityItem({
+                icon: step.guardrail_triggered ? 'schedule' : 'check',
+                tone: step.guardrail_triggered ? 'amber' : 'green',
+                label: step.summary || step.tool,
+                latencyMs: step.latency_ms ?? 1,
+                trace: step
+              });
+            });
+          }
+
+          appendAgentMessage(data.reply || 'Done.');
+          syncOrderAndEscalation(data.order, data.escalation);
+          refreshEscalationBadge();
+        } catch (err) {
+          appendSystemNote(`Error: ${err.message}`);
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      }
+
+      document.querySelectorAll('.scenario-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const promptText = scenarios[pill.getAttribute('data-scenario')];
+          if (!promptText) return;
+          sendChatMessage(promptText);
+        });
+      });
+
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = composerInput.value.trim();
+        if (!val) return;
+        composerInput.value = '';
+        sendChatMessage(val);
+      });
+
+      async function submitEscalationDecision(ticketId, decision) {
+        const startedAt = performance.now();
+        const res = await fetch(`/api/escalations/${encodeURIComponent(ticketId)}/resolve`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ decision })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || 'Failed to resolve escalation');
+        }
+        const latencyMs = Math.max(1, Math.round(performance.now() - startedAt));
+        return { ...data, latency_ms: latencyMs };
+      }
+
+      async function handleEscalationDecision(decision) {
+        const curApprove = document.getElementById('approve-btn');
+        const curDecline = document.getElementById('decline-btn');
+        if (!curApprove || !curDecline) return;
+        const ticketId = curApprove.getAttribute('data-ticket-id') || 'ESC-1042';
+
+        curApprove.disabled = true;
+        curDecline.disabled = true;
+
+        try {
+          const result = await submitEscalationDecision(ticketId, decision);
+          const amt = result.escalation ? Number(result.escalation.amount).toFixed(2) : '240.00';
+          const oid = result.escalation ? result.escalation.order_id : '1042';
+
+          if (result.decision === 'approved') {
+            cardStatusBadge.textContent = 'Approved';
+            cardStatusBadge.className = 'inline-flex items-center rounded-full bg-green-bg text-green-text px-2.5 py-0.5 text-label-sm font-semibold';
+            headerStatusPill.textContent = 'Refund Approved';
+            headerStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full bg-green-bg text-green-text px-3 py-1 text-label-sm font-semibold';
+            if (orderStatusValue) orderStatusValue.textContent = `Refunded ($${amt})`;
+            approvalActions.innerHTML = `<span class="text-body-sm font-medium text-green-text">Refund of $${amt} approved and issued to customer.</span>`;
+
+            appendSystemNote(`Manager approved $${amt} refund for Order #${oid} · Just now`);
+            appendActivityItem({
+              icon: 'check',
+              tone: 'green',
+              label: `Manager approved $${amt} refund`,
+              latencyMs: result.latency_ms,
+              trace: {
+                endpoint: `/api/escalations/${ticketId}/resolve`,
+                decision: 'approve',
+                status: '200 OK',
+                latency_ms: result.latency_ms,
+                result: { escalation: result.escalation, order: result.order }
+              }
+            });
+          } else {
+            cardStatusBadge.textContent = 'Declined';
+            cardStatusBadge.className = 'inline-flex items-center rounded-full bg-surface-muted text-ink-muted px-2.5 py-0.5 text-label-sm font-semibold';
+            headerStatusPill.textContent = 'Closed';
+            headerStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full bg-surface-muted text-ink-muted px-3 py-1 text-label-sm font-semibold';
+            approvalActions.innerHTML = '<span class="text-body-sm text-ink-muted">Refund request declined by manager.</span>';
+
+            appendSystemNote(`Manager declined refund request for Order #${oid} · Just now`);
+            appendActivityItem({
+              icon: 'close',
+              tone: 'amber',
+              label: `Manager declined $${amt} refund`,
+              latencyMs: result.latency_ms,
+              trace: {
+                endpoint: `/api/escalations/${ticketId}/resolve`,
+                decision: 'decline',
+                status: '200 OK',
+                latency_ms: result.latency_ms,
+                result: { escalation: result.escalation }
+              }
+            });
+          }
+
+          await refreshEscalationBadge();
+        } catch (err) {
+          console.error('Escalation decision failed:', err);
+          appendSystemNote(`Error: ${err.message}`);
+          curApprove.disabled = false;
+          curDecline.disabled = false;
+        }
+      }
+
+      function bindWorkspaceApprovalButtons() {
+        const curApprove = document.getElementById('approve-btn');
+        const curDecline = document.getElementById('decline-btn');
+        if (curApprove) {
+          curApprove.addEventListener('click', () => handleEscalationDecision('approve'));
+        }
+        if (curDecline) {
+          curDecline.addEventListener('click', () => handleEscalationDecision('decline'));
+        }
+      }
+
+      bindWorkspaceApprovalButtons();
+
+      // --- Sidebar Navigation & Live Views ---
+      const viewMap = {
+        inbox: document.getElementById('view-inbox'),
+        escalations: document.getElementById('view-escalations'),
+        orders: document.getElementById('view-orders')
+      };
+      const navTabs = document.querySelectorAll('.nav-tab');
+      const escalationsTableBody = document.getElementById('escalations-table-body');
+      const ordersTableBody = document.getElementById('orders-table-body');
+      const refreshEscalationsBtn = document.getElementById('refresh-escalations-btn');
+      const refreshOrdersBtn = document.getElementById('refresh-orders-btn');
+
+      const headerCustomerAvatar = document.getElementById('header-customer-avatar');
+      const headerCustomerName = document.getElementById('header-customer-name');
+      const headerCustomerEmail = document.getElementById('header-customer-email');
+      const approvalCard = document.getElementById('approval-card');
+      const approvalSummary = document.getElementById('approval-summary');
+      const orderCardId = document.getElementById('order-card-id');
+      const orderCardPlaced = document.getElementById('order-card-placed');
+      const orderItemValue = document.getElementById('order-item-value');
+      const orderTotalValue = document.getElementById('order-total-value');
+      const orderReturnValue = document.getElementById('order-return-value');
+
+      let cachedEscalations = [];
+      let cachedOrders = [];
+
+      function updateBadgeCount(escalations) {
+        if (!railEscDot) return;
+        const pendingCount = escalations.filter((e) => e.status === 'pending').length;
+        const navEscBtn = document.getElementById('nav-escalations');
+        if (pendingCount > 0) {
+          railEscDot.textContent = String(pendingCount);
+          railEscDot.removeAttribute('hidden');
+          if (navEscBtn) navEscBtn.setAttribute('aria-label', `Escalations (${pendingCount} pending)`);
+        } else {
+          railEscDot.setAttribute('hidden', '');
+          if (navEscBtn) navEscBtn.setAttribute('aria-label', 'Escalations (0 pending)');
+        }
+      }
+
+      async function refreshEscalationBadge() {
+        try {
+          const res = await fetch('/api/escalations');
+          if (!res.ok) return;
+          const data = await res.json();
+          cachedEscalations = Array.isArray(data.escalations) ? data.escalations : [];
+          updateBadgeCount(cachedEscalations);
+        } catch (_) {
+          // ignore background badge refresh errors
+        }
+      }
+
+      function computeReturnEligibility(order) {
+        if (order.status === 'refunded') {
+          return { eligible: false, label: 'Refunded', cls: 'text-ink-muted' };
+        }
+        if (order.status !== 'delivered') {
+          return { eligible: false, label: 'Not Delivered', cls: 'text-ink-muted' };
+        }
+        if (Number(order.is_final_sale) === 1) {
+          return { eligible: false, label: 'Final Sale', cls: 'text-ink-muted' };
+        }
+        if (!order.delivered_at) {
+          return { eligible: false, label: 'Unavailable', cls: 'text-ink-muted' };
+        }
+        const deliveredMs = Date.parse(order.delivered_at);
+        const daysSince = Math.floor((Date.now() - deliveredMs) / (1000 * 60 * 60 * 24));
+        const daysLeft = 30 - daysSince;
+        if (daysLeft < 0) {
+          return { eligible: false, label: 'Window Expired', cls: 'text-ink-muted' };
+        }
+        return { eligible: true, label: `Eligible (${daysLeft}d left)`, cls: 'text-green-text' };
+      }
+
+      function formatShortDate(isoStr) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return isoStr;
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      }
+
+      function getInitials(name) {
+        return String(name || 'OP')
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((p) => p[0] || '')
+          .join('')
+          .toUpperCase();
+      }
+
+      function renderStatusPill(status) {
+        const s = String(status || '').toLowerCase();
+        if (s === 'pending') {
+          return '<span class="inline-flex items-center rounded-full bg-amber-bg text-amber-text px-2.5 py-0.5 text-label-sm font-semibold">Pending</span>';
+        }
+        if (s === 'approved' || s === 'refunded') {
+          const text = s.charAt(0).toUpperCase() + s.slice(1);
+          return `<span class="inline-flex items-center rounded-full bg-green-bg text-green-text px-2.5 py-0.5 text-label-sm font-semibold">${escapeHtml(text)}</span>`;
+        }
+        const text = s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Unknown';
+        return `<span class="inline-flex items-center rounded-full bg-surface-muted text-ink-secondary px-2.5 py-0.5 text-label-sm font-semibold">${escapeHtml(text)}</span>`;
+      }
+
+      function renderEscalationsTable(escalations) {
+        if (!escalationsTableBody) return;
+        if (!escalations.length) {
+          escalationsTableBody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-body-sm text-ink-muted">No escalation tickets found.</td></tr>';
+          return;
+        }
+
+        escalationsTableBody.innerHTML = escalations.map((esc) => {
+          const isPending = esc.status === 'pending';
+          const actionsHtml = isPending
+            ? `<div class="inline-flex items-center justify-end gap-2">
+                <button type="button" data-esc-action="approve" data-ticket-id="${escapeHtml(esc.ticket_id)}" class="esc-row-btn rounded-md bg-ink-primary text-surface px-3 py-1 text-label-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50">Approve</button>
+                <button type="button" data-esc-action="decline" data-ticket-id="${escapeHtml(esc.ticket_id)}" class="esc-row-btn rounded-md bg-surface text-ink-primary border border-border-soft px-3 py-1 text-label-sm font-semibold hover:bg-canvas transition-colors disabled:opacity-50">Decline</button>
+              </div>`
+            : `<span class="text-label-sm text-ink-muted">${esc.resolved_at ? 'Resolved ' + escapeHtml(formatShortDate(esc.resolved_at)) : 'Resolved'}</span>`;
+
+          return `
+            <tr class="hover:bg-canvas transition-colors">
+              <td class="px-4 py-3.5 font-mono text-body-sm text-ink-primary tabular-nums whitespace-nowrap">${escapeHtml(esc.ticket_id)}</td>
+              <td class="px-4 py-3.5 font-mono text-body-sm text-ink-primary tabular-nums whitespace-nowrap">#${escapeHtml(esc.order_id)}</td>
+              <td class="px-4 py-3.5 text-body-sm text-ink-secondary max-w-xs">${escapeHtml(esc.reason)}</td>
+              <td class="px-4 py-3.5 text-body-sm text-ink-primary max-w-xs">${escapeHtml(esc.proposed_action)}</td>
+              <td class="px-4 py-3.5 whitespace-nowrap">${renderStatusPill(esc.status)}</td>
+              <td class="px-4 py-3.5 text-right whitespace-nowrap">${actionsHtml}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      async function loadEscalationsView() {
+        if (escalationsTableBody) {
+          escalationsTableBody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-body-sm text-ink-muted">Loading escalations...</td></tr>';
+        }
+        try {
+          const res = await fetch('/api/escalations');
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Failed to load escalations');
+          cachedEscalations = Array.isArray(data.escalations) ? data.escalations : [];
+          updateBadgeCount(cachedEscalations);
+          renderEscalationsTable(cachedEscalations);
+        } catch (err) {
+          if (escalationsTableBody) {
+            escalationsTableBody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-body-sm text-ink-muted">Error loading escalations: ${escapeHtml(err.message)}</td></tr>`;
+          }
+        }
+      }
+
+      if (escalationsTableBody) {
+        escalationsTableBody.addEventListener('click', async (e) => {
+          const btn = e.target.closest('.esc-row-btn');
+          if (!btn) return;
+          const ticketId = btn.getAttribute('data-ticket-id');
+          const decision = btn.getAttribute('data-esc-action');
+          const row = btn.closest('tr');
+          if (row) {
+            row.querySelectorAll('.esc-row-btn').forEach((b) => { b.disabled = true; });
+          }
+
+          try {
+            const result = await submitEscalationDecision(ticketId, decision);
+            await loadEscalationsView();
+
+            // Sync workspace card if currently viewing the same order
+            if (orderCardId && result.order && orderCardId.textContent.replace('#', '') === String(result.order.order_id)) {
+              loadOrderIntoWorkspace(result.order, result.escalation);
+            }
+          } catch (err) {
+            console.error('Escalation resolve failed:', err);
+            if (row) {
+              row.querySelectorAll('.esc-row-btn').forEach((b) => { b.disabled = false; });
+            }
+          }
+        });
+      }
+
+      function renderOrdersTable(orders) {
+        if (!ordersTableBody) return;
+        if (!orders.length) {
+          ordersTableBody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-body-sm text-ink-muted">No orders found.</td></tr>';
+          return;
+        }
+
+        ordersTableBody.innerHTML = orders.map((order) => {
+          const elig = computeReturnEligibility(order);
+          return `
+            <tr data-order-id="${escapeHtml(order.order_id)}" class="order-archive-row cursor-pointer hover:bg-canvas transition-colors">
+              <td class="px-4 py-3.5 font-mono text-body-sm font-medium text-ink-primary tabular-nums whitespace-nowrap">#${escapeHtml(order.order_id)}</td>
+              <td class="px-4 py-3.5">
+                <div class="flex flex-col">
+                  <span class="text-body-sm font-medium text-ink-primary">${escapeHtml(order.customer_name)}</span>
+                  <span class="text-label-sm text-ink-muted">${escapeHtml(order.customer_email)}</span>
+                </div>
+              </td>
+              <td class="px-4 py-3.5 text-body-sm text-ink-primary">${escapeHtml(order.item_name)}</td>
+              <td class="px-4 py-3.5 font-mono text-body-sm font-semibold text-ink-primary tabular-nums text-right whitespace-nowrap">$${Number(order.amount).toFixed(2)}</td>
+              <td class="px-4 py-3.5 whitespace-nowrap">${renderStatusPill(order.status)}</td>
+              <td class="px-4 py-3.5 text-body-sm font-medium ${elig.cls} whitespace-nowrap">${escapeHtml(elig.label)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      async function loadOrdersView() {
+        if (ordersTableBody) {
+          ordersTableBody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-body-sm text-ink-muted">Loading orders...</td></tr>';
+        }
+        try {
+          const [ordersRes, escRes] = await Promise.all([fetch('/api/orders'), fetch('/api/escalations')]);
+          const ordersData = await ordersRes.json();
+          if (!ordersRes.ok) throw new Error(ordersData.detail || 'Failed to load orders');
+          cachedOrders = Array.isArray(ordersData.orders) ? ordersData.orders : [];
+          if (escRes.ok) {
+            const escData = await escRes.json();
+            cachedEscalations = Array.isArray(escData.escalations) ? escData.escalations : [];
+            updateBadgeCount(cachedEscalations);
+          }
+          renderOrdersTable(cachedOrders);
+        } catch (err) {
+          if (ordersTableBody) {
+            ordersTableBody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-body-sm text-ink-muted">Error loading orders: ${escapeHtml(err.message)}</td></tr>`;
+          }
+        }
+      }
+
+      function loadOrderIntoWorkspace(order, matchedEscalation) {
+        const esc = matchedEscalation !== undefined
+          ? matchedEscalation
+          : cachedEscalations.find((e) => String(e.order_id) === String(order.order_id));
+
+        if (headerCustomerAvatar) headerCustomerAvatar.textContent = getInitials(order.customer_name);
+        if (headerCustomerName) headerCustomerName.textContent = order.customer_name;
+        if (headerCustomerEmail) headerCustomerEmail.textContent = order.customer_email;
+
+        if (orderCardId) orderCardId.textContent = `#${order.order_id}`;
+        if (orderCardPlaced) orderCardPlaced.textContent = `Placed ${formatShortDate(order.placed_at)}`;
+        if (orderItemValue) orderItemValue.textContent = order.item_name;
+        if (orderTotalValue) orderTotalValue.textContent = `$${Number(order.amount).toFixed(2)}`;
+
+        const statusLabel = order.status === 'delivered' && order.delivered_at
+          ? `Delivered (${formatShortDate(order.delivered_at)})`
+          : order.status === 'refunded'
+            ? `Refunded ($${Number(order.amount).toFixed(2)})`
+            : order.status.charAt(0).toUpperCase() + order.status.slice(1);
+        if (orderStatusValue) orderStatusValue.textContent = statusLabel;
+
+        const elig = computeReturnEligibility(order);
+        if (orderReturnValue) {
+          orderReturnValue.textContent = elig.label;
+          orderReturnValue.className = `text-body-sm font-semibold ${elig.cls}`;
+        }
+
+        if (esc && esc.status === 'pending') {
+          if (approvalCard) approvalCard.removeAttribute('hidden');
+          cardStatusBadge.textContent = 'Pending';
+          cardStatusBadge.className = 'inline-flex items-center rounded-full bg-amber-bg text-amber-text px-2.5 py-0.5 text-label-sm font-semibold';
+          headerStatusPill.textContent = 'Needs Approval';
+          headerStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full bg-amber-bg text-amber-text px-3 py-1 text-label-sm font-semibold';
+          if (approvalSummary) {
+            approvalSummary.innerHTML = `Refund request · <span class="font-semibold text-ink-primary tabular-nums font-mono">$${Number(esc.amount).toFixed(2)}</span> (${escapeHtml(esc.reason)})`;
+          }
+          approvalActions.innerHTML = `
+            <button id="approve-btn" type="button" data-ticket-id="${escapeHtml(esc.ticket_id)}" class="flex-1 inline-flex items-center justify-center rounded-md bg-ink-primary text-surface px-4 py-2 text-label-md font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">Approve Refund</button>
+            <button id="decline-btn" type="button" data-ticket-id="${escapeHtml(esc.ticket_id)}" class="inline-flex items-center justify-center rounded-md bg-surface text-ink-primary border border-border-soft px-4 py-2 text-label-md font-semibold hover:bg-canvas transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Decline</button>
+          `;
+          bindWorkspaceApprovalButtons();
+        } else if (esc && esc.status === 'approved') {
+          if (approvalCard) approvalCard.removeAttribute('hidden');
+          cardStatusBadge.textContent = 'Approved';
+          cardStatusBadge.className = 'inline-flex items-center rounded-full bg-green-bg text-green-text px-2.5 py-0.5 text-label-sm font-semibold';
+          headerStatusPill.textContent = 'Refund Approved';
+          headerStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full bg-green-bg text-green-text px-3 py-1 text-label-sm font-semibold';
+          approvalActions.innerHTML = `<span class="text-body-sm font-medium text-green-text">Refund of $${Number(esc.amount).toFixed(2)} approved and issued to customer.</span>`;
+        } else if (esc && esc.status === 'declined') {
+          if (approvalCard) approvalCard.removeAttribute('hidden');
+          cardStatusBadge.textContent = 'Declined';
+          cardStatusBadge.className = 'inline-flex items-center rounded-full bg-surface-muted text-ink-muted px-2.5 py-0.5 text-label-sm font-semibold';
+          headerStatusPill.textContent = 'Closed';
+          headerStatusPill.className = 'inline-flex items-center gap-1.5 rounded-full bg-surface-muted text-ink-muted px-3 py-1 text-label-sm font-semibold';
+          approvalActions.innerHTML = '<span class="text-body-sm text-ink-muted">Refund request declined by manager.</span>';
+        } else {
+          if (approvalCard) approvalCard.setAttribute('hidden', '');
+          const pillLabel = order.status.charAt(0).toUpperCase() + order.status.slice(1);
+          headerStatusPill.textContent = pillLabel;
+          headerStatusPill.className = order.status === 'refunded'
+            ? 'inline-flex items-center gap-1.5 rounded-full bg-green-bg text-green-text px-3 py-1 text-label-sm font-semibold'
+            : 'inline-flex items-center gap-1.5 rounded-full bg-surface-muted text-ink-secondary px-3 py-1 text-label-sm font-semibold';
+        }
+      }
+
+      if (ordersTableBody) {
+        ordersTableBody.addEventListener('click', (e) => {
+          const row = e.target.closest('.order-archive-row');
+          if (!row) return;
+          const oid = row.getAttribute('data-order-id');
+          const order = cachedOrders.find((o) => String(o.order_id) === String(oid));
+          if (!order) return;
+          loadOrderIntoWorkspace(order);
+          appendSystemNote(`Loaded Order #${order.order_id} (${order.item_name}) into workspace`);
+          setActiveView('inbox');
+        });
+      }
+
+      function setActiveView(viewName) {
+        Object.entries(viewMap).forEach(([name, el]) => {
+          if (!el) return;
+          if (name === viewName) {
+            el.removeAttribute('hidden');
+          } else {
+            el.setAttribute('hidden', '');
+          }
+        });
+
+        navTabs.forEach((tab) => {
+          const isActive = tab.getAttribute('data-view') === viewName;
+          if (isActive) {
+            tab.setAttribute('aria-current', 'page');
+            tab.classList.add('bg-surface-muted', 'text-ink-primary');
+            tab.classList.remove('text-ink-muted');
+          } else {
+            tab.removeAttribute('aria-current');
+            tab.classList.remove('bg-surface-muted', 'text-ink-primary');
+            tab.classList.add('text-ink-muted');
+          }
+        });
+
+        if (viewName === 'escalations') {
+          loadEscalationsView();
+        } else if (viewName === 'orders') {
+          loadOrdersView();
+        }
+      }
+
+      navTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const viewName = tab.getAttribute('data-view');
+          if (viewName) setActiveView(viewName);
+        });
+      });
+
+      if (refreshEscalationsBtn) {
+        refreshEscalationsBtn.addEventListener('click', loadEscalationsView);
+      }
+      if (refreshOrdersBtn) {
+        refreshOrdersBtn.addEventListener('click', loadOrdersView);
+      }
+
+      refreshEscalationBadge();
+    })();
+  </script>
+
+</body>
+</html>
